@@ -373,6 +373,9 @@ textarea{min-height:96px;resize:vertical}
 [aria-invalid="true"]{border-color:var(--sos)}
 .err{color:var(--sos);min-height:16px}
 form .submit{grid-column:1/-1;width:100%;justify-content:space-between;margin-top:var(--s200)}
+.send{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:var(--s100);margin-top:var(--s200)}
+.send .btn{justify-content:center;gap:var(--s75)}
+@media (max-width:480px){.send{grid-template-columns:1fr}}
 .status{grid-column:1/-1;display:none;gap:var(--s100);align-items:flex-start;padding:var(--s200);border-radius:12px;background:var(--surface)}
 .status.show{display:flex}
 .status .ph{color:var(--accent);font-size:20px;flex:none}

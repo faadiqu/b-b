@@ -372,7 +372,7 @@ apply(false);
 
 /* ---------- Booking form ---------- */
 if($('form')){
-const form=$('form'),status=$('status'),dateIn=$('f-date'),submit=form.querySelector('.submit');
+const form=$('form'),status=$('status'),dateIn=$('f-date');
 const today=new Date(),pad=n=>String(n).padStart(2,'0');
 dateIn.min=`${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
 // arriving from a speciality card, such as book.html?dept=Cardiology
@@ -402,8 +402,18 @@ form.addEventListener('submit',e=>{
   const d=new Date(dateIn.value+'T00:00'),v=id=>$(id).value.trim();
   const body=['Name: '+v('f-name'),'Phone: '+v('f-phone'),v('f-email')&&'Email: '+v('f-email'),pack.value&&'Health package: '+pack.value,'Department: '+$('f-dept').value,
     'Preferred date: '+d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),v('f-note')&&'Reason for visit: '+v('f-note')].filter(Boolean).join('\n');
-  location.href='mailto:pro@bbmhospital.com?subject='+encodeURIComponent('Appointment request: '+(pack.value||$('f-dept').value))+'&body='+encodeURIComponent(body);
-  status.querySelector('span').innerHTML='Your email app should open with your request ready. Press send there to reach us. If nothing opened, email <a href="mailto:pro@bbmhospital.com">pro@bbmhospital.com</a> or call the front desk on <a href="tel:+919072647609">90726 47609</a>.';
+  // the button pressed decides where the request goes; WHATSAPP is the country code and number, digits only
+  const WHATSAPP='919633923302',topic='Appointment request: '+(pack.value||$('f-dept').value),byEmail=e.submitter&&e.submitter.value==='email';
+  const say=status.querySelector('span'),call='call the front desk on <a href="tel:+919072647609">90726 47609</a>.';
+  if(byEmail){
+    location.href='mailto:pro@bbmhospital.com?subject='+encodeURIComponent(topic)+'&body='+encodeURIComponent(body);
+    say.innerHTML='Your email app should open with your request ready. Press send there to reach us. If nothing opened, email <a href="mailto:pro@bbmhospital.com">pro@bbmhospital.com</a> or '+call;
+  }else{
+    const link='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent('*'+topic+'*\n'+body);
+    window.open(link,'_blank','noopener');
+    say.innerHTML='WhatsApp should open with your request ready. Press send there to reach us. If nothing opened, <a target="_blank" rel="noopener">open WhatsApp</a> or '+call;
+    say.querySelector('a').href=link;
+  }
   status.classList.add('show');
 });
 }
