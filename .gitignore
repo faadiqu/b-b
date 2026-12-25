@@ -1,0 +1,6 @@
+# Separate project, never upload with the website
+viewpacs/
+
+# Local settings and old copies
+.claude/
+index.original.html

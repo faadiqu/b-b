@@ -1,0 +1,27 @@
+/* Coverflow gallery. Change --cf-card to resize the photos: tilt, depth and spacing all follow it. */
+.gallery{overflow:hidden}
+.cf{--cf-card:clamp(220px,30vw,380px);margin-top:var(--s200)}
+.cf-frame{overflow:hidden;padding:var(--s400) 0 var(--s600);perspective:calc(var(--cf-card) * 3);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.cf-frame:active{cursor:grabbing}
+.cf-frame:focus-visible{outline-offset:-4px;border-radius:24px}
+.cf-track{position:relative;height:var(--cf-card);transform-style:preserve-3d}
+.cf-card{position:absolute;left:50%;top:0;width:var(--cf-card);aspect-ratio:1;border-radius:24px;overflow:hidden;background:var(--line-2);box-shadow:0 16px 32px color-mix(in srgb,var(--c1) 20%,transparent);will-change:transform}
+.cf-card img{width:100%;height:100%;object-fit:cover}
+/* Until the script runs, or without it, the photos are a plain sideways scrolling row */
+.cf:not(.is-ready) .cf-frame{overflow-x:auto;perspective:none}
+.cf:not(.is-ready) .cf-track{display:flex;gap:var(--s200);padding:0 var(--s300)}
+.cf:not(.is-ready) .cf-card{position:static;flex:none}
+.cf:not(.is-ready) .cf-controls{display:none}
+
+.cf-caption{min-height:76px;padding:0 var(--s300);text-align:center}
+.cf-caption>div{animation:cf-in 300ms var(--ease) both}
+.cf-caption .mute{margin-top:var(--s50)}
+@keyframes cf-in{from{opacity:0}to{opacity:1}}
+.cf-controls{display:flex;align-items:center;justify-content:center;gap:var(--s200);margin-top:var(--s100)}
+.cf-controls .btn{width:48px;height:48px;padding:0}
+.cf-dots{display:flex}
+.cf-dots button{width:24px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.cf-dots button::before{content:"";width:8px;height:8px;border-radius:9999px;background:var(--ink);opacity:.3;transition:opacity 300ms var(--ease)}
+.cf-dots button:hover::before{opacity:.6}
+.cf-dots button[aria-current]::before{opacity:1}
+.cf-credit{margin-top:var(--s300);padding:0 var(--s300);text-align:center}

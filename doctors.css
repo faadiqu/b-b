@@ -1,0 +1,62 @@
+/* Doctors timeline. Cards alternate white and rust (--rust in site.css). */
+.dt{position:relative;scroll-margin-top:calc(var(--s900) * -1)} /* cancels the page's scroll padding so links land pinned */
+
+.dt-head{padding:var(--s800) var(--s400) 0}
+.dt-filter{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s75);max-width:1000px;margin:0 auto}
+.dt-filter .tab{flex:none;background:var(--card)}
+.dt-filter .tab:hover{background:var(--surface)}
+.dt-filter .tab[aria-pressed="true"]{background:var(--fill)}
+.dt-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Without JavaScript the doctors are a plain grid */
+.dt-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:var(--s200);padding:var(--s400)}
+.dt-card{position:relative;height:500px;border-radius:24px;overflow:hidden}
+.dt-card[hidden]{display:none}
+.dt:not(.is-ready) :is(.dt-filter,.dt-ruler,.dt-counter,.dt-veil){display:none}
+
+/* Card: photo or placeholder figure, fade for the text, then the note */
+/* --t0 card, --t1 placeholder figure, --t2 and --ti initials circle and letters, --tx text, --btn and --btx button */
+.dt-body{--t0:#FFFFFF;--t1:color-mix(in srgb,var(--rust) 22%,#FFFFFF);--t2:var(--rust-ink);--ti:#FFFFFF;--tx:var(--ink);--btn:var(--rust-ink);--btx:#FFFFFF;position:absolute;inset:0;overflow:hidden;background:var(--t0)}
+/* every second doctor on show, so the pattern holds when a department is chosen */
+.dt-card:nth-child(even of .dt-card:not([hidden])) .dt-body{--t0:var(--rust);--t1:color-mix(in srgb,#FFFFFF 28%,var(--rust));--t2:#FFFFFF;--ti:var(--rust-ink);--tx:#FFFFFF;--btn:#FFFFFF;--btx:var(--rust-ink)}
+.dt-pic{position:absolute;top:0;left:-7%;width:114%;height:100%;object-fit:cover;object-position:50% 0;will-change:transform}
+div.dt-pic::before{content:attr(data-i);display:grid;place-items:center;color:var(--ti);font-size:22px;line-height:1;font-weight:500;position:absolute;left:50%;top:15%;width:60px;height:60px;margin-left:-30px;border-radius:50%;background:var(--t2)}
+div.dt-pic::after{content:"";position:absolute;left:8%;right:8%;top:34%;height:100%;border-radius:50%;background:var(--t1)}
+.dt-scrim{position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(to top,var(--t0),color-mix(in srgb,var(--t0) 90%,transparent) 55%,transparent)}
+.dt-veil{position:absolute;inset:0;background:var(--t0);opacity:0;pointer-events:none}
+div.dt-pic~.dt-veil{background:none} /* keep the initials crisp */
+.dt-note{--show:1;position:absolute;left:20px;bottom:20px;width:calc((100% - 40px) / var(--text,1));transform:scale(var(--text,1));transform-origin:0 100%;color:var(--tx)}
+.dt-note>*{transform:translate3d(0,calc((1 - var(--show)) * 24px),0);opacity:calc(var(--show) * 1.6 - .3)}
+.dt-name{margin-top:var(--s75)}
+.dt-cap{margin-top:var(--s50)}
+.dt-note .btn{min-height:calc(44px / var(--text,1));margin-top:var(--s200);background:var(--btn);color:var(--btx);transition:background-color 300ms var(--ease)}
+.dt-note .btn:hover{background:color-mix(in srgb,var(--btn) 88%,var(--btx))}
+.dt-note .btn:focus-visible{outline-color:var(--tx)}
+
+/* Pinned stage */
+.is-ready .dt-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;overflow:clip;display:flex;flex-direction:column;background:var(--bg-2)}
+.is-ready .dt-main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:var(--band)}
+.is-ready .dt-cards{position:relative;display:block;flex:none;height:var(--tall);padding:0}
+.is-ready .dt-card{position:absolute;top:0;left:50%;width:var(--open);height:var(--tall);margin-left:calc(var(--open) / -2);border-radius:0;cursor:pointer;will-change:transform,clip-path}
+.is-ready .dt-body{opacity:0;transform:translate3d(0,56px,0)}
+.is-ready .is-in .dt-body{opacity:1;transform:none;transition:opacity 800ms var(--ease),transform 1100ms var(--ease)}
+.is-ready .is-in .dt-card:nth-of-type(2) .dt-body{transition-delay:70ms}
+.is-ready .is-in .dt-card:nth-of-type(3) .dt-body{transition-delay:140ms}
+.is-ready .is-in .dt-card:nth-of-type(n+4) .dt-body{transition-delay:210ms}
+
+.dt-ruler{position:relative;flex:none;height:46px;overflow:hidden;border-top:1px solid var(--line-2)}
+.dt-ruler b{position:absolute;left:50%;top:0;z-index:2;width:1px;height:18px;background:var(--accent)}
+.dt-strip{position:absolute;left:50%;top:0;height:46px;will-change:transform}
+.dt-strip i{position:absolute;top:0;width:1px;background:var(--line-2)}
+.dt-strip span{position:absolute;top:22px;width:112px;margin-left:-56px;text-align:center;white-space:nowrap;font-size:12px;line-height:16px;color:var(--mute);transition:color 300ms var(--ease)}
+.dt-strip span.is-on{color:var(--accent);font-weight:500}
+.dt-counter{position:absolute;left:var(--s400);bottom:var(--s300);z-index:2;padding:var(--s100) var(--s150,12px) var(--s100) 0;background:var(--bg-2);box-shadow:-40px 0 0 var(--bg-2);color:var(--mute);font-variant-numeric:tabular-nums}
+
+/* Small or short screens: the filter becomes one row that scrolls sideways */
+@media (max-width:1023px),(max-height:760px){
+  .dt-head{padding-left:0;padding-right:0}
+  .dt-filter{flex-wrap:nowrap;justify-content:flex-start;max-width:none;overflow-x:auto;padding:var(--s50) var(--s300);scrollbar-width:none}
+  .dt-filter::-webkit-scrollbar{display:none}
+}
+@media (max-width:640px){.dt-counter{left:var(--s300);bottom:var(--s300)}}
+@media (prefers-reduced-motion:reduce){.is-ready .dt-body{transform:none}}

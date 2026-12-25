@@ -1,0 +1,7 @@
+/* Careers page only. Cards, steps and form reuse site.css. */
+.cr-empty{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s300);background:var(--surface)}
+.cr-empty p{max-width:560px;margin-top:var(--s75)}
+.cr-jobs{display:grid;gap:var(--s100)}
+.cr-job{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s200);background:var(--surface)}
+.cr-job p{margin-top:var(--s50)}
+.cr-teams .btn,.cr-empty .btn,.cr-job .btn{min-height:44px}

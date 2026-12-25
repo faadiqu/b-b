@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#E9E5D6"/>
+  <path d="M0 360H380l30-60 40 150 40-200 40 170 25-60H760l20-30 20 30H1200" fill="none" stroke="#8BA888" stroke-width="3" stroke-linejoin="round" opacity=".5"/>
+  <g transform="translate(80 70) scale(0.056)">
+  <path fill="#E06C3C" d="M486 32H458L38 236L348 384H360C436 350 486 290 486 208Z"/>
+  <path fill="#CCCFD4" d="M34 239V532L200 612L482 478V447Z"/>
+  <path fill="#E06C3C" d="M485 481V775L34 985V689Z"/>
+  <path fill="#CCCFD4" d="M38 988L354 836C432 862 480 925 480 1008V1188H472Z"/>
+  <path fill="#CCCFD4" d="M543 32H560L981 239L670 384C594 355 543 294 543 212Z"/>
+  <path fill="#E06C3C" d="M990 240V534L545 739L538 735V446Z"/>
+  <path fill="#CCCFD4" d="M824 610L984 691L670 838L542 775V740Z"/>
+  <path fill="#E06C3C" d="M992 694V988L550 1193H540V998C540 918 592 858 668 840Z"/>
+  </g>
+  <text x="152" y="114" fill="#173F35" font-family="Geist, sans-serif" font-size="30" font-weight="600">B&amp;B Memorial Hospital</text>
+  <text x="80" y="520" fill="#000000" font-family="Geist, sans-serif" font-size="60" font-weight="300">Specialist care for Kochi,</text>
+  <text x="80" y="580" fill="#666666" font-family="Geist, sans-serif" font-size="60" font-weight="300">close to home</text>
+</svg>

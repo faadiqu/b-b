@@ -1,0 +1,24 @@
+/* Health packages page only. Cards, steps and questions reuse site.css. */
+.pk-note{display:flex;gap:var(--s100);align-items:flex-start;max-width:680px;margin-top:var(--s300)}
+.pk-note .ph{flex:none;font-size:20px;line-height:20px;color:var(--accent)}
+.pk .spec .pk-price{margin:auto 0 var(--s200);color:var(--ink)}
+.pk .spec ul{margin-bottom:var(--s300)}
+.pk .spec .btn{align-self:flex-start;min-height:44px}
+.pk .pk-help .btn{margin-top:auto;background:var(--fill);color:var(--accent-ink)}
+
+/* comparison: scrolls sideways inside its own box on small screens, test names stay in view */
+.pk-scroll{overflow-x:auto;border:1px solid var(--line-2);border-radius:24px;background:var(--card)}
+.pk-table{width:100%;min-width:800px;border-collapse:separate;border-spacing:0}
+.pk-table th,.pk-table td{position:relative;padding:var(--s200);text-align:center;border-top:1px solid var(--line)}
+.pk-table thead th{border-top:0;background:var(--surface);vertical-align:bottom}
+.pk-table tr>:first-child{position:sticky;left:0;z-index:1;width:28%;text-align:left;background:var(--card)}
+.pk-table thead tr>:first-child{background:var(--surface)}
+.pk-table td .ph{font-size:20px;color:var(--accent)}
+.pk-hint{display:none;margin-bottom:var(--s100)}
+.pk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:860px){
+  .pk-hint{display:block}
+  .pk-table{min-width:680px}
+  .pk-table th,.pk-table td{padding:var(--s100)}
+  .pk-table tr>:first-child{width:144px;box-shadow:1px 0 0 var(--line-2)}
+}

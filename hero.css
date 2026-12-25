@@ -1,0 +1,54 @@
+/* Home page opening, adapted from Aperture Scroll Hero (21st.dev/@deliverwebsite/components/aperture-scroll-hero).
+   A small window between the two halves of the headline grows to fill the screen as you scroll.
+   Without JavaScript, or with reduced motion on, it is a plain headline, photo and card. */
+.hero.ap{padding:0;overflow:visible}
+.ap-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s400);padding:128px var(--s300) 0;text-align:center}
+.hero .ap-title{display:flex;flex-direction:column;align-items:center;max-width:none;padding:0;background:none;color:inherit}
+.ap-title .half{display:block;padding-bottom:var(--s50);background:linear-gradient(90deg,#000000,#666666);-webkit-background-clip:text;background-clip:text;color:transparent;text-wrap:balance}
+.ap-title .half.inking{background:none;-webkit-text-fill-color:transparent!important}
+.half{position:relative}
+.ink{position:absolute;display:block;max-width:none;pointer-events:none}
+.ap-title{font-size:min(6.2vw,17vh,116px);line-height:1.06;font-weight:600;letter-spacing:-0.03em}
+.ap .eyebrow{font-size:clamp(13px,1.35vw,20px);line-height:1.5}
+.ap-slot{display:grid;place-items:center;margin:var(--s200) 0}
+.ap-slot img,.ap-tile img{width:auto;height:96px}
+.ap-tile,.ap-hint{display:none}
+.ap-window{position:relative;width:100%;max-width:1200px;height:480px;border-radius:24px;overflow:hidden}
+.ap-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:40% 25%}
+.ap-card{width:min(440px,100%);text-align:left}
+.ap-card .actions{display:flex;flex-wrap:wrap;gap:var(--s100);margin-top:var(--s300)}
+.ap .live{margin-top:0;justify-content:center}
+.ap-foot{margin-top:0;border-top:0;padding-top:var(--s400);padding-bottom:var(--s400);align-items:center}
+.ap-foot .trust{margin-bottom:0}
+
+/* Pinned version */
+.is-live .ap-run{height:260vh;height:260svh}
+.is-live .ap-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;overflow:clip;justify-content:center;padding:var(--s800) var(--s300);gap:var(--s400)}
+.is-live .ap-title{position:relative;z-index:1;flex-direction:row;justify-content:center;gap:var(--s300)}
+.is-live .ap-slot{flex:none;margin:0;width:clamp(180px,17vw,300px);height:clamp(130px,13vw,180px)}
+.is-live .half{will-change:transform,opacity}
+.is-live .ap-window{position:absolute;inset:0;z-index:2;width:auto;max-width:none;height:auto;border-radius:0;clip-path:inset(50%);will-change:clip-path;pointer-events:none}
+.is-live .ap-window.open{pointer-events:auto}
+.is-live .ap-photo{will-change:transform}
+.is-live .ap-tile{position:absolute;inset:0;display:block;background:var(--card);will-change:opacity}
+.is-live .ap-tile img{position:absolute;translate:-50% -50%;will-change:transform}
+.is-live .ap-card{position:absolute;z-index:3;right:var(--s400);bottom:var(--s800);opacity:0}
+.is-live .ap-foot-line{position:absolute;left:0;right:0;bottom:var(--s400);display:flex;flex-direction:column;align-items:center;gap:var(--s200);padding:0 var(--s300)}
+.is-live .ap-hint{display:inline-flex;align-items:center;gap:var(--s75);color:var(--mute)}
+.ap-hint .ph{animation:apNod 1600ms var(--ease) infinite alternate}
+@keyframes apNod{to{transform:translateY(6px)}}
+@media (max-width:1040px){
+  .ap-title{font-size:min(12.8vw,13vh,96px)}
+  .is-live .ap-title{flex-direction:column;gap:var(--s200)}
+  .is-live .ap-slot{width:220px;height:140px}
+}
+@media (max-width:760px){
+  /* the photo ends in white, so it can stop short and keep the hospital's sign above the card */
+  .ap-stage,.is-live .ap-stage{padding-left:var(--s200);padding-right:var(--s200)}
+  .is-live .ap-window{background:#F5FBFC}
+  .is-live .ap-photo{height:84%}
+  .is-live .ap-card .btn-quiet{display:none}
+  .is-live .ap-card{left:var(--s200);right:var(--s200);bottom:72px;width:auto}
+  .is-live .ap-foot-line{bottom:var(--s800)}
+}
+@media (max-height:620px){.is-live .ap-stage .eyebrow{display:none}}
