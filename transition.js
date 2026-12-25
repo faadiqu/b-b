@@ -1,7 +1,9 @@
-/* Logo cover page transition.
-   Leaving:  the cover rises from the bottom while the logo folds together, then the browser changes page.
-   Arriving: the new page starts under the same cover, which carries on upward and reveals it.
-   Load this in <head>, without defer, so the cover is in place before the first paint. */
+/* Logo page transition.
+   Leaving:  the page blurs slightly while the logo draws itself, then the browser changes page.
+   Arriving: the browser keeps the blurred old page on screen until the new one is ready, then fades
+             from one to the other (a view transition, styled in transition.css). Browsers without
+             view transitions start the new page behind the same blur and logo, which then fade away.
+   Load this in <head>, without defer, so the logo is in place before the first paint. */
 (() => {
   /* The same drawing as logo.svg, with each ribbon piece tagged so transition.css can move it:
      l / r = left or right column, up / down = which way the ribbon slopes, --i = order from the top. */
@@ -15,12 +17,11 @@
     <path class="r down" style="--i:2" fill="#CCCFD4" d="M824 610L984 691L670 838L542 775V740Z"/>
     <path class="r up" style="--i:3" fill="#E06C3C" d="M992 694V988L550 1193H540V998C540 918 592 858 668 840Z"/>
   </svg>`;
-  const NAME = 'B&B Memorial Hospital';
 
   const KEY = 'thira-cover';
-  const RISE = 650;      // cover up and logo drawn, then change page
+  const RISE = 740;      // logo drawn, then change page
   const HOLD = 80;       // pause on the logo once the new page is ready
-  const LIFT = 500;       // cover leaves the screen
+  const LIFT = 420;      // logo and blur fade away
   const MAX_WAIT = 800;  // never hold the new page longer than this
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -31,7 +32,7 @@
     cover = document.createElement('div');
     cover.className = 'pt-cover ' + state;
     cover.setAttribute('aria-hidden', 'true');
-    cover.innerHTML = `<div class="pt-mark"><div class="pt-logo">${LOGO}</div><div class="pt-clip"><span class="pt-name">${NAME}</span></div></div>`;
+    cover.innerHTML = `<div class="pt-logo">${LOGO}</div>`;
     root.appendChild(cover);
     cover.getBoundingClientRect(); // commit the start position before animating
   }
@@ -47,7 +48,24 @@
     arriving = Date.now() - Number(sessionStorage.getItem(KEY)) < 10000;
     sessionStorage.removeItem(KEY);
   } catch (e) {}
-  if (arriving) {
+  /* Land on the linked section, such as index.html#areas, and stay on it while fonts and photos
+     change the page height. Stops as soon as the visitor scrolls, taps or types. */
+  function settle() {
+    if (location.hash.length < 2) return;
+    let on = true;
+    const stop = () => { on = false; };
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(t => addEventListener(t, stop, { once: true, passive: true }));
+    const go = () => {
+      const spot = on && document.getElementById(location.hash.slice(1));
+      if (spot) spot.scrollIntoView({ behavior: 'instant' });
+    };
+    const ready = document.readyState === 'loading' ? new Promise(r => document.addEventListener('DOMContentLoaded', r)) : Promise.resolve();
+    ready.then(go).then(() => document.fonts.ready).then(go);
+    if (document.readyState !== 'complete') addEventListener('load', go, { once: true });
+    [300, 800, 1500].forEach(ms => setTimeout(go, ms));
+    setTimeout(stop, 1600);
+  }
+  function arrive() {
     busy = true;
     root.classList.add('pt-arriving');
     build('is-covering');
@@ -55,17 +73,27 @@
       .then(() => document.fonts.ready);
     Promise.race([ready, wait(MAX_WAIT)]).then(() => wait(HOLD)).then(() => {
       root.classList.remove('pt-arriving');
-      const spot = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
-      if (spot) spot.scrollIntoView({ behavior: 'instant' }); // settle on the linked section while still covered
+      settle();
       root.classList.add('pt-lifting');
       cover.classList.replace('is-covering', 'is-lifting');
       return wait(reduce.matches ? 300 : LIFT);
     }).then(clear);
   }
+  if (arriving) {
+    if ('onpagereveal' in window && 'CSSViewTransitionRule' in window) {
+      addEventListener('pagereveal', e => {
+        if (!e.viewTransition) { arrive(); return; }
+        settle();
+      }, { once: true });
+    } else arrive();
+  }
 
   /* ---- Leaving ---- */
   function leave(url) {
     busy = true;
+    const early = document.createElement('link'); // fetch the next page while the logo draws
+    early.rel = 'prefetch'; early.href = url;
+    document.head.appendChild(early);
     build('is-below');
     root.classList.add('pt-leaving');
     cover.classList.replace('is-below', 'is-rising');
