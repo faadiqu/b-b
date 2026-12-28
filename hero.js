@@ -31,7 +31,8 @@
     // the logo fills the closed window, then gives way to the photo
     const cover = clamp(1 - (open - 0.02) / 0.2);
     tile.style.opacity = cover;
-    photo.style.visibility = cover === 1 ? 'hidden' : '';
+    photo.style.opacity = 1 - cover;
+    win.style.setProperty('--shown', 1 - cover);
     logo.style.left = box.left + box.sw / 2 + 'px';
     logo.style.top = box.top + box.sh / 2 + 'px';
     logo.style.transform = `scale(${1 + open * 3})`;
