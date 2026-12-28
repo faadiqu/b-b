@@ -1,12 +1,12 @@
-/* Home page opening: scrolling opens the photo window from the logo at the end of the headline to the whole screen. */
+/* Home page opening: scrolling opens the photo window from the logo to the whole screen. */
 (() => {
   const hero = document.querySelector('.hero.ap');
   if (!hero) return;
   const OPEN_BY = 0.6;            // share of the scroll at which the window is fully open
   const REVEAL = [0.5, 0.75];     // when the details card fades in
-  const RADIUS = 0.2;             // corner of the closed window, as a share of its height
+  const RADIUS = 0.08;            // corner of the closed window, as a share of its height
   const q = s => hero.querySelector(s);
-  const run = q('.ap-run'), stage = q('.ap-stage'), slot = q('.ap-slot'), win = q('.ap-window'), photo = q('.ap-photo'), tile = q('.ap-tile'), logo = q('.ap-tile img');
+  const run = q('.ap-run'), stage = q('.ap-stage'), slot = q('.ap-slot'), win = q('.ap-window'), photo = q('.ap-photo'), logo = q('.ap-logo');
   const card = q('.ap-card'), line = q('.ap-foot-line'), eyebrow = q('.eyebrow'), halves = [...hero.querySelectorAll('.half')];
   const mq = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = v => Math.max(0, Math.min(1, v));
@@ -28,18 +28,16 @@
     // the photo starts small enough to show the whole building in the window
     const small = Math.max(box.sw / box.w, box.sh / box.h) * 1.06, scale = small + (1 - small) * open;
     photo.style.transform = `translate(${(box.left + box.sw / 2 - box.w / 2) * shut}px,${(box.top + box.sh / 2 - box.h / 2) * shut}px) scale(${scale})`;
-    // the logo fills the closed window, then gives way to the photo
+    hero.open = open; // read by logo3d.js
+    // the logo gives way to the photo
     const cover = clamp(1 - (open - 0.02) / 0.2);
-    tile.style.opacity = cover;
+    logo.style.opacity = cover;
     photo.style.opacity = 1 - cover;
     win.style.setProperty('--shown', 1 - cover);
-    logo.style.left = box.left + box.sw / 2 + 'px';
-    logo.style.top = box.top + box.sh / 2 + 'px';
-    logo.style.transform = `scale(${1 + open * 3})`;
+    logo.style.transform = `scale(${1 + open * 2})`;
     const fade = clamp(1 - open / 0.7);
-    halves.forEach((el, i) => {
-      const d = (i ? 40 : -40) * open;
-      el.style.transform = `translateY(${d}vh)`;
+    halves.forEach(el => {
+      el.style.transform = `translateY(${25 * open}vh)`;
       el.style.opacity = fade;
     });
     line.style.opacity = eyebrow.style.opacity = fade;
@@ -56,7 +54,7 @@
     hero.classList.toggle('is-live', live);
     if (live) { measure(); draw(); return; }
     box = null;
-    [win, photo, tile, logo, card, line, eyebrow, ...halves].forEach(el => el.removeAttribute('style'));
+    [win, photo, logo, card, line, eyebrow, ...halves].forEach(el => el.removeAttribute('style'));
     card.inert = line.inert = false;
   }
   setup();

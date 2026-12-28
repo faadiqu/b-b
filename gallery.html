@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gallery · B&amp;B Memorial Hospital Kochi</title>
-<meta name="description" content="Photos of the reception, wards, operating theatres and laboratory at B&amp;B Memorial Hospital, Kakkanad.">
+<meta name="description" content="Photos and videos of the reception, wards, operating theatres and laboratory at B&amp;B Memorial Hospital, Kakkanad.">
 <meta name="theme-color" content="#8A2E0F">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Gallery · B&amp;B Memorial Hospital Kochi">
-<meta property="og:description" content="Photos of the reception, wards, operating theatres and laboratory at B&amp;B Memorial Hospital, Kakkanad.">
+<meta property="og:description" content="Photos and videos of the reception, wards, operating theatres and laboratory at B&amp;B Memorial Hospital, Kakkanad.">
 <meta property="og:image" content="og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,11 +17,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <script>try{const p=JSON.parse(localStorage.getItem("thira-palette"));if(p&&p.c1)for(const k of["c1","c2","c3"])document.documentElement.style.setProperty("--"+k,p[k]);const f=localStorage.getItem("thira-font");if(f&&f!=="Geist"){document.documentElement.style.setProperty("--font",f);document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family='+f+':wght@300;400;500;600;700&display=swap">')}}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=20261228b">
+<link rel="stylesheet" href="site.css?v=20261229i">
 <link rel="preconnect" href="https://images.unsplash.com">
-<link rel="stylesheet" href="gallery.css?v=20261228b">
-<link rel="stylesheet" href="transition.css?v=20261228b">
-<script src="transition.js?v=20261228b"></script>
+<link rel="stylesheet" href="gallery.css?v=20261229i">
+<link rel="stylesheet" href="transition.css?v=20261229i">
+<script src="transition.js?v=20261229i"></script>
 </head>
 <body class="no-js" id="top">
 <a class="skip button-sm" href="#main">Skip to content</a>
@@ -91,6 +91,26 @@
   </div>
 </section>
 
+<!-- Video gallery. The videos are listed in videos.js: that is the only file to change. -->
+<section class="section vg" id="videos" aria-labelledby="videos-title">
+  <div class="wrap">
+    <p class="eyebrow caption-3 rv">Videos</p>
+    <h2 id="videos-title" class="heading-2 rv">See us in <em>motion</em></h2>
+    <p class="sub body-3 mute rv">Short talks from our doctors and staff. Choose one to play.</p>
+    <ul class="vg-fan"></ul>
+    <button class="btn btn-quiet button-md vg-more" type="button" aria-expanded="false" hidden>View all videos</button>
+    <p class="caption-5 mute vg-credit">Sample covers, to replace with videos of your own hospital.</p>
+    <noscript><p class="body-3">Please turn on JavaScript to see the videos.</p></noscript>
+  </div>
+  <dialog class="vg-player" aria-labelledby="vg-title">
+    <div class="vg-screen"></div>
+    <div class="vg-bar">
+      <div><p class="title-2 vg-title" id="vg-title"></p><p class="body-6 mute vg-note"></p></div>
+      <button class="btn btn-quiet button-sm vg-close" type="button"><i class="ph ph-x" aria-hidden="true"></i>Close</button>
+    </div>
+  </dialog>
+</section>
+
 <section class="section" aria-labelledby="cta-title">
   <div class="wrap">
     <div class="card cta-band rv">
@@ -139,7 +159,8 @@
   </div>
 </footer>
 
-<script src="gallery.js?v=20261228b"></script>
-<script src="site.js?v=20261228b"></script>
+<script src="gallery.js?v=20261229i"></script>
+<script src="videos.js?v=20261229i"></script>
+<script src="site.js?v=20261229i"></script>
 </body>
 </html>

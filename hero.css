@@ -1,19 +1,23 @@
 /* Home page opening, adapted from Aperture Scroll Hero (21st.dev/@deliverwebsite/components/aperture-scroll-hero).
-   A small window at the end of the headline grows to fill the screen as you scroll.
+   The motto sits under a see-through 3D logo (logo3d.js). The photo opens from the logo to fill the screen as you scroll.
    Without JavaScript, or with reduced motion on, it is a plain headline, photo and card. */
-.hero.ap{--type:min(9vw,18vh,148px);padding:0;overflow:visible} /* --type: headline size; the logo is sized from it */
+.hero.ap{--type:min(8vw,14vh,170px);--logo:min(50vh,40vw);--mid:39%;--side:clamp(16px,3.4vw,56px);padding:0;overflow:visible} /* --type: headline size, --logo: logo height, --mid: height of the logo's centre, --side: edge margin */
 .ap-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s400);padding:128px var(--s300) 0;text-align:center}
 .hero .ap-title{display:flex;flex-direction:column;align-items:center;max-width:none;padding:0;background:none;color:inherit}
-.ap-title .half{display:block;padding-bottom:var(--s50);background:linear-gradient(90deg,#000000,#666666);-webkit-background-clip:text;background-clip:text;color:transparent;text-wrap:balance}
-.ap-title .half.inking{background:none;-webkit-text-fill-color:transparent!important}
-.half{position:relative}
-.ink{position:absolute;display:block;max-width:none;pointer-events:none}
+.ap-title .half{display:block}
+.ap-title .word{display:inline-block;color:#141210}
+.ap-title .half:last-child .word{color:var(--rust)}
+/* each word rises softly into place while the logo's halves join */
+@media (prefers-reduced-motion:no-preference){
+  .ap-title .word{animation:apWord 1000ms cubic-bezier(0.16,1,0.3,1) 500ms both}
+  .ap-title .word:nth-child(2){animation-delay:640ms}
+  .ap-title .half:last-child .word{animation-delay:820ms}
+  html:has(.pt-cover:not(.is-lifting)) .ap-title .word{animation-play-state:paused}
+}
+@keyframes apWord{from{opacity:0;transform:translateY(.45em);filter:blur(8px)}}
 .ap-title{font-size:var(--type);line-height:1.06;font-weight:600;letter-spacing:-0.03em}
 .ap .eyebrow{font-size:clamp(13px,1.35vw,20px);line-height:1.5}
-.ap-end{display:flex;align-items:center;justify-content:center;gap:calc(var(--type) * .2)}
-.ap-slot{display:grid;place-items:center;flex:none}
-.ap-slot img,.ap-tile img{width:auto;height:calc(var(--type) * .74)}
-.ap-tile,.ap-hint{display:none}
+.ap-slot,.ap-hint{display:none}
 .ap-window{position:relative;width:100%;max-width:1200px;height:480px;border-radius:24px;overflow:hidden}
 .ap-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:40% 25%}
 .ap-card{width:min(440px,100%);text-align:left}
@@ -22,33 +26,41 @@
 .ap-foot{margin-top:0;border-top:0;padding-top:var(--s400);padding-bottom:var(--s400);align-items:center}
 .ap-foot .trust{margin-bottom:0}
 
-/* Pinned version */
+/* Pinned version: the motto sits under the see-through logo */
 .is-live .ap-run{height:260vh;height:260svh}
-.is-live .ap-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;overflow:clip;justify-content:center;padding:var(--s800) var(--s300);gap:var(--s400)}
-.is-live .ap-title{position:relative;z-index:1}
-.is-live .ap-slot{width:calc(var(--type) * .68);height:calc(var(--type) * .8)}
-.is-live .ap-slot img{visibility:hidden} /* the copy in .ap-tile is the one that moves */
-.is-live .half{will-change:transform,opacity}
+.is-live .ap-stage{position:sticky;top:0;display:block;height:100vh;height:100svh;overflow:hidden;overflow:clip;padding:0;
+  background:radial-gradient(circle 62vh at 50% var(--mid),var(--card),transparent),radial-gradient(75% 85% at 50% var(--mid),transparent 40%,color-mix(in srgb,var(--c2) 60%,transparent))}
+.is-live .ap-title{position:absolute;z-index:1;left:0;right:0;top:calc(var(--mid) + var(--logo) / 2 + 3.5vh);flex-direction:row;justify-content:center;gap:.22em;line-height:1;letter-spacing:-0.045em;white-space:nowrap} /* one line, as large as the width allows */
+.is-live .half{white-space:nowrap;will-change:transform,opacity}
+.is-live .ap-slot{display:block;position:absolute;left:50%;top:var(--mid);width:calc(var(--logo) * .85);height:var(--logo);margin:calc(var(--logo) / -2) 0 0 calc(var(--logo) * -.425)} /* the photo opens from here */
+.ap-logo{position:relative;width:100%;height:100%}
+.ap-logo canvas{position:absolute;left:50%;top:50%;translate:-50% -50%;pointer-events:none}
+/* the flat logo steps in only if the 3D one has not arrived */
+.ap-logo img{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:apFlat 600ms var(--ease) 2500ms forwards}
+.ap-logo.is-3d img{animation:none}
+@keyframes apFlat{to{opacity:.6}}
+.is-live .eyebrow{position:absolute;top:112px;left:var(--side);margin:0;padding-left:var(--s200);border-left:2px solid currentColor;font-size:clamp(15px,1.5vw,22px);line-height:1.35;text-align:left}
+.is-live .eyebrow .sep{display:none}
+.is-live .eyebrow .place{display:block}
 .is-live .ap-window{position:absolute;inset:0;z-index:2;width:auto;max-width:none;height:auto;border-radius:0;clip-path:inset(50%);will-change:clip-path;pointer-events:none}
 .is-live .ap-window.open{pointer-events:auto}
 .is-live .ap-photo{will-change:transform,opacity}
-.is-live .ap-tile{position:absolute;inset:0;display:block;will-change:opacity}
-.is-live .ap-tile img{position:absolute;translate:-50% -50%;will-change:transform}
 .is-live .ap-card{position:absolute;z-index:3;right:var(--s400);bottom:var(--s800);opacity:0}
-.is-live .ap-foot-line{position:absolute;left:0;right:0;bottom:var(--s400);display:flex;flex-direction:column;align-items:center;gap:var(--s200);padding:0 var(--s300)}
+.is-live .ap-foot-line{position:absolute;z-index:1;left:var(--side);right:var(--side);bottom:var(--s400);display:flex;flex-direction:column;align-items:center;gap:var(--s200)}
 .is-live .ap-hint{display:inline-flex;align-items:center;gap:var(--s75);color:var(--mute)}
 .ap-hint .ph{animation:apNod 1600ms var(--ease) infinite alternate}
 @keyframes apNod{to{transform:translateY(6px)}}
-@media (max-width:1040px){
-  .hero.ap{--type:min(12.4vw,14vh,112px)}
-}
 @media (max-width:760px){
   /* the photo ends in white, so it can stop short and keep the hospital's sign above the card */
-  .ap-stage,.is-live .ap-stage{padding-left:var(--s200);padding-right:var(--s200)}
+  .ap-stage{padding-left:var(--s200);padding-right:var(--s200)}
   .is-live .ap-window::before{content:'';position:absolute;inset:0;background:#F5FBFC;opacity:var(--shown,0)}
   .is-live .ap-photo{height:84%}
   .is-live .ap-card .btn-quiet{display:none}
   .is-live .ap-card{left:var(--s200);right:var(--s200);bottom:72px;width:auto}
-  .is-live .ap-foot-line{bottom:var(--s800)}
+}
+/* Upright screens */
+@media (max-aspect-ratio:1/1){
+  .hero.ap{--type:8.25vw;--logo:min(38vh,80vw);--mid:41%}
+  .is-live .eyebrow{top:92px;left:0;right:0;padding:0;border:0;text-align:center}
 }
 @media (max-height:620px){.is-live .ap-stage .eyebrow{display:none}}
