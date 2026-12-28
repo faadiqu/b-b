@@ -1,10 +1,10 @@
-/* Home page opening: scrolling opens the photo window from the gap in the headline to the whole screen. */
+/* Home page opening: scrolling opens the photo window from the logo at the end of the headline to the whole screen. */
 (() => {
   const hero = document.querySelector('.hero.ap');
   if (!hero) return;
   const OPEN_BY = 0.6;            // share of the scroll at which the window is fully open
   const REVEAL = [0.5, 0.75];     // when the details card fades in
-  const RADIUS = 20;
+  const RADIUS = 0.2;             // corner of the closed window, as a share of its height
   const q = s => hero.querySelector(s);
   const run = q('.ap-run'), stage = q('.ap-stage'), slot = q('.ap-slot'), win = q('.ap-window'), photo = q('.ap-photo'), tile = q('.ap-tile'), logo = q('.ap-tile img');
   const card = q('.ap-card'), line = q('.ap-foot-line'), eyebrow = q('.eyebrow'), halves = [...hero.querySelectorAll('.half')];
@@ -24,7 +24,7 @@
     const p = travel > 0 ? clamp(-r.top / travel) : 0;
     const open = ease(clamp(p / OPEN_BY)), shut = 1 - open;
     const right = box.w - box.left - box.sw, bottom = box.h - box.top - box.sh;
-    win.style.clipPath = `inset(${box.top * shut}px ${right * shut}px ${bottom * shut}px ${box.left * shut}px round ${RADIUS * shut}px)`;
+    win.style.clipPath = `inset(${box.top * shut}px ${right * shut}px ${bottom * shut}px ${box.left * shut}px round ${RADIUS * box.sh * shut}px)`;
     // the photo starts small enough to show the whole building in the window
     const small = Math.max(box.sw / box.w, box.sh / box.h) * 1.06, scale = small + (1 - small) * open;
     photo.style.transform = `translate(${(box.left + box.sw / 2 - box.w / 2) * shut}px,${(box.top + box.sh / 2 - box.h / 2) * shut}px) scale(${scale})`;
@@ -35,10 +35,10 @@
     logo.style.left = box.left + box.sw / 2 + 'px';
     logo.style.top = box.top + box.sh / 2 + 'px';
     logo.style.transform = `scale(${1 + open * 3})`;
-    const fade = clamp(1 - open / 0.7), stacked = innerWidth <= 1040;
+    const fade = clamp(1 - open / 0.7);
     halves.forEach((el, i) => {
       const d = (i ? 40 : -40) * open;
-      el.style.transform = stacked ? `translateY(${d}vh)` : `translateX(${d}vw)`;
+      el.style.transform = `translateY(${d}vh)`;
       el.style.opacity = fade;
     });
     line.style.opacity = eyebrow.style.opacity = fade;
