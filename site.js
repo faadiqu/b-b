@@ -51,7 +51,7 @@ const setMenu=open=>{
 toggle.addEventListener('click',()=>setMenu(toggle.getAttribute('aria-expanded')!=='true'));
 menu.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open')){setMenu(false);toggle.focus()}});
-addEventListener('resize',()=>{if(innerWidth>1160&&menu.classList.contains('open'))setMenu(false)});
+addEventListener('resize',()=>{if(innerWidth>1270&&menu.classList.contains('open'))setMenu(false)});
 
 /* ---------- Scroll reveal and counters ---------- */
 const count=el=>{const n=+el.dataset.n,t0=performance.now();
@@ -239,10 +239,10 @@ const REGIONS=[
   ['book','Booking section','#book','surface'],
   ['footer','Footer','footer','surface'],
   ['social','Social icons','.social a','button'],
-  ['cards','Content cards','main .card:not(.stat):not(.sosbox):not(#form):not(.cta-band)','card'],
+  ['cards','Content cards','main .card:not(.stat):not(.sosbox):not(#form):not(#home-form):not(.cta-band)','card'],
   ['stats','Stat cards','.stat','card'],
   ['statNums','Stat numbers','.stat b','text'],
-  ['form','Booking form','#form','card'],
+  ['form','Booking form','#form, #home-form','card'],
   ['sos','Emergency box','.sosbox','card'],
   ['icons','Icon tiles','.icon-tile','button'],
   ['headings','Section headings','main h2.heading-2:not(#tagline)','text'],
@@ -370,11 +370,39 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('op
 apply(false);
 }
 
-/* ---------- Booking form ---------- */
+/* ---------- Request forms: Book an appointment and Home consultation ---------- */
+// where requests go; WHATSAPP is the country code and number, digits only
+const WHATSAPP='919633923302',REQUEST_EMAIL='pro@bbmhospital.com';
+// the button pressed decides: WhatsApp or the visitor's email app opens with the request written out
+const sendRequest=(e,topic,lines,status)=>{
+  const body=lines.filter(Boolean).join('\n'),say=status.querySelector('span'),call='call the front desk on <a href="tel:+919072647609">90726 47609</a>.';
+  if(e.submitter&&e.submitter.value==='email'){
+    location.href='mailto:'+REQUEST_EMAIL+'?subject='+encodeURIComponent(topic)+'&body='+encodeURIComponent(body);
+    say.innerHTML='Your email app should open with your request ready. Press send there to reach us. If nothing opened, email <a href="mailto:'+REQUEST_EMAIL+'">'+REQUEST_EMAIL+'</a> or '+call;
+  }else{
+    const link='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent('*'+topic+'*\n'+body);
+    window.open(link,'_blank','noopener');
+    say.innerHTML='WhatsApp should open with your request ready. Press send there to reach us. If nothing opened, <a target="_blank" rel="noopener">open WhatsApp</a> or '+call;
+    say.querySelector('a').href=link;
+  }
+  status.classList.add('show');
+};
+// checks each field when you leave it; the returned function checks them all and goes to the first problem
+const fieldRules=rules=>{
+  const check=id=>{const el=$(id),msg=rules[id](el.value),err=el.parentElement.querySelector('.err');
+    err.textContent=msg;el.setAttribute('aria-invalid',!!msg);return !msg};
+  Object.keys(rules).forEach(id=>$(id).addEventListener('blur',()=>{if($(id).value||$(id).getAttribute('aria-invalid')==='true')check(id)}));
+  return()=>{const bad=Object.keys(rules).filter(id=>!check(id));if(bad.length)$(bad[0]).focus();return !bad.length};
+};
+const fromToday=el=>{const t=new Date(),pad=n=>String(n).padStart(2,'0');el.min=`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`};
+const longDate=v=>new Date(v+'T00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const phoneRule=v=>v.replace(/\D/g,'').length<10?'Enter a phone number with at least 10 digits.':'';
+const dateRule=el=>v=>!v?'Choose a preferred date.':(v<el.min?'Choose today or a later date.':'');
+const val=id=>$(id).value.trim();
+
 if($('form')){
-const form=$('form'),status=$('status'),dateIn=$('f-date');
-const today=new Date(),pad=n=>String(n).padStart(2,'0');
-dateIn.min=`${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
+const form=$('form'),status=$('status');
+fromToday($('f-date'));
 // arriving from a speciality card, such as book.html?dept=Cardiology
 const dept=new URLSearchParams(location.search).get('dept');
 if(dept&&[...$('f-dept').options].some(o=>o.value===dept))$('f-dept').value=dept;
@@ -386,35 +414,37 @@ pack.addEventListener('change',syncDept);
 // from a doctor's card, such as book.html?dept=ENT&doctor=Dr.%20Laura%20Edison
 const doc=new URLSearchParams(location.search).get('doctor');
 if(doc)$('f-note').value='Preferred doctor: '+doc;
-const rules={
+const ready=fieldRules({
   'f-name':v=>v.trim().length<2?'Enter your full name so the front desk knows who to ask for.':'',
-  'f-phone':v=>v.replace(/\D/g,'').length<10?'Enter a phone number with at least 10 digits.':'',
+  'f-phone':phoneRule,
   'f-email':v=>v&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)?'This email looks incomplete. Check it or leave the field empty.':'',
-  'f-date':v=>!v?'Choose a preferred date.':(v<dateIn.min?'Choose today or a later date.':'')
-};
-const check=id=>{const el=$(id),msg=rules[id](el.value),err=el.parentElement.querySelector('.err');
-  err.textContent=msg;el.setAttribute('aria-invalid',!!msg);return !msg};
-Object.keys(rules).forEach(id=>$(id).addEventListener('blur',()=>{if($(id).value||$(id).getAttribute('aria-invalid')==='true')check(id)}));
+  'f-date':dateRule($('f-date'))
+});
 form.addEventListener('submit',e=>{
   e.preventDefault();status.classList.remove('show');
-  const bad=Object.keys(rules).filter(id=>!check(id));
-  if(bad.length){$(bad[0]).focus();return}
-  const d=new Date(dateIn.value+'T00:00'),v=id=>$(id).value.trim();
-  const body=['Name: '+v('f-name'),'Phone: '+v('f-phone'),v('f-email')&&'Email: '+v('f-email'),pack.value&&'Health package: '+pack.value,'Department: '+$('f-dept').value,
-    'Preferred date: '+d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),v('f-note')&&'Reason for visit: '+v('f-note')].filter(Boolean).join('\n');
-  // the button pressed decides where the request goes; WHATSAPP is the country code and number, digits only
-  const WHATSAPP='919633923302',topic='Appointment request: '+(pack.value||$('f-dept').value),byEmail=e.submitter&&e.submitter.value==='email';
-  const say=status.querySelector('span'),call='call the front desk on <a href="tel:+919072647609">90726 47609</a>.';
-  if(byEmail){
-    location.href='mailto:pro@bbmhospital.com?subject='+encodeURIComponent(topic)+'&body='+encodeURIComponent(body);
-    say.innerHTML='Your email app should open with your request ready. Press send there to reach us. If nothing opened, email <a href="mailto:pro@bbmhospital.com">pro@bbmhospital.com</a> or '+call;
-  }else{
-    const link='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent('*'+topic+'*\n'+body);
-    window.open(link,'_blank','noopener');
-    say.innerHTML='WhatsApp should open with your request ready. Press send there to reach us. If nothing opened, <a target="_blank" rel="noopener">open WhatsApp</a> or '+call;
-    say.querySelector('a').href=link;
-  }
-  status.classList.add('show');
+  if(!ready())return;
+  sendRequest(e,'Appointment request: '+(pack.value||$('f-dept').value),['Name: '+val('f-name'),'Phone: '+val('f-phone'),val('f-email')&&'Email: '+val('f-email'),
+    pack.value&&'Health package: '+pack.value,'Department: '+$('f-dept').value,'Preferred date: '+longDate(val('f-date')),val('f-note')&&'Reason for visit: '+val('f-note')],status);
+});
+}
+
+if($('home-form')){
+const form=$('home-form'),status=$('status');
+fromToday($('h-date'));
+const ready=fieldRules({
+  'h-name':v=>v.trim().length<2?'Enter the patient’s full name.':'',
+  'h-age':v=>/^\d{1,3}$/.test(v.trim())&&+v<=120?'':'Enter the patient’s age in years. For a baby under one, enter 0.',
+  'h-phone':phoneRule,
+  'h-address':v=>v.trim().length<5?'Enter the house name or number and the street.':'',
+  'h-area':v=>v.trim().length<2?'Enter your area, such as Kakkanad.':'',
+  'h-date':dateRule($('h-date')),
+  'h-need':v=>v.trim().length<3?'Tell us briefly what the patient needs, so the doctor can prepare.':''
+});
+form.addEventListener('submit',e=>{
+  e.preventDefault();status.classList.remove('show');
+  if(!ready())return;
+  sendRequest(e,'Home consultation request',['Patient: '+val('h-name'),'Age: '+val('h-age'),'Phone: '+val('h-phone'),'Address: '+val('h-address'),'Area: '+val('h-area'),
+    val('h-landmark')&&'Landmark: '+val('h-landmark'),'Preferred date: '+longDate(val('h-date')),'Preferred time: '+$('h-time').value,'What the patient needs: '+val('h-need')],status);
 });
 }
 }
