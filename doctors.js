@@ -7,10 +7,11 @@
   const TRACK = { height: 500, open: 380, shut: 72, gap: 12, radius: 24 };
   const RULER = 120;        // space between doctors on the ruler
   const SCROLL = 80;        // scroll distance per doctor, as a percentage of the screen height
-  const STEP_TIME = 1100;   // how long one move takes
+  const STEP_TIME = 550;    // how long one move takes, in milliseconds: lower is faster
+  const PAUSE = 80;         // short rest after a move before the next can start
   const DEPTH = 0.55;       // how far closed cards fade back
   const MORPH = 0.6;        // how much cards squeeze while changing
-  const STIFF = 198;        // spring between the scroll position and the cards
+  const STIFF = 520;        // spring between the scroll position and the cards
 
   const stage = root.querySelector('.dt-stage'), head = root.querySelector('.dt-head'), row = root.querySelector('.dt-cards');
   const strip = root.querySelector('.dt-strip'), counter = root.querySelector('.dt-counter'), said = root.querySelector('.dt-status');
@@ -130,7 +131,7 @@
     const t = bound((now - page.t0) / page.dur);
     scrollTo(0, page.from + (page.to - page.from) * (0.5 - 0.5 * Math.cos(Math.PI * t)));
     if (t < 1) page.frame = requestAnimationFrame(glideStep);
-    else { page.busy = false; page.lock = now + 260; }
+    else { page.busy = false; page.lock = now + PAUSE; }
   }
   function glideTo(y, stretch = 1) {
     if (Math.abs(y - scrollY) < 1) return;
@@ -156,7 +157,8 @@
     const f = info();
     if (!f.pinned || f.travel <= 1) return;
     const now = performance.now(), mag = Math.abs(e.deltaY), dir = e.deltaY > 0 ? 1 : -1, last = lastOf();
-    const fresh = now - page.lastWheel > 160 || mag > page.lastMag * 1.6 + 4; // a new gesture, not leftover momentum
+    const fresh = now - page.lastWheel > 160 || mag > page.lastMag * 1.6 + 4 // a new gesture, not leftover momentum
+      || (mag >= 100 && mag === page.lastMag); // or a mouse wheel that keeps turning
     page.lastWheel = now; page.lastMag = mag;
     const here = Math.round((page.busy ? (page.to - f.top) / f.travel : bound(-f.box.top / f.travel)) * last);
     const atEdge = dir > 0 ? here >= last : here <= 0;
@@ -183,8 +185,9 @@
   addEventListener('touchend', e => {
     if (!touch.on) return;
     touch.on = false;
-    const dy = touch.y - e.changedTouches[0].clientY, here = Math.round(eng.focus);
-    if (Math.abs(dy) < 34 || page.busy) return;
+    const f = info(), dy = touch.y - e.changedTouches[0].clientY;
+    const here = page.busy ? Math.round((page.to - f.top) / f.travel * lastOf()) : Math.round(eng.focus); // quick swipes add up
+    if (Math.abs(dy) < 34) return;
     const next = bound(here + (dy > 0 ? 1 : -1), 0, lastOf());
     if (next !== here) jump(next);
   }, { passive: true });
